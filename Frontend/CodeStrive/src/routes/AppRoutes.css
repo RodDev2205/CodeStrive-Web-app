@@ -1,0 +1,44 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: none;
+  min-height: 100vh;
+  height: 100%;
+  background-color: var(--bg-main);
+}
+
+.main-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+}
+
+.content {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  padding: 20px;
+  background-color: var(--bg-main);
+  overflow-y: auto;
+}
+
+/* ensure top level can fill viewport */
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 767px) {
+  .main-content {
+    height: calc(100vh - 60px);
+  }
+
+  .content {
+    padding: 15px;
+  }
+}
