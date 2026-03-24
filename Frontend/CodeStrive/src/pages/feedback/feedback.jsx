@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Table from '../../components/table/Table';
 import Modal from '../../components/modal/Modal';
+import supabase from '../../api/supabaseClient';
 import './Feedback.css';
 
 function Feedback() {
@@ -9,33 +10,48 @@ function Feedback() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    // Mock data - in real app, fetch from API
-    setFeedbacks([
-      {
-        id: 1,
-        title: 'Great user experience',
-        rating: 5,
-        status: 'Reviewed',
-        category: 'General',
-        message: 'The app is very intuitive and easy to use. Love the clean design!',
-        date: '2024-01-15'
-      },
-      {
-        id: 2,
-        title: 'Need more features',
-        rating: 3,
-        status: 'Pending',
-        category: 'Features',
-        message: 'Would love to see more customization options and additional themes.',
-        date: '2024-01-14'
-      },
-    ]);
+    const fetchFeedbacks = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('feedback')
+          .select('*')
+          .order('id', { ascending: false });
+
+        if (error) {
+          console.error('Supabase fetch feedback error:', error);
+          return;
+        }
+
+        if (!data) {
+          setFeedbacks([]);
+          return;
+        }
+
+        setFeedbacks(
+          data.map((item) => ({
+            id: item.id,
+            name: item.name || 'Unknown User',
+            role: item.role || 'N/A',
+            type: item.type || '',
+            rating: item.rating ?? 0,
+            status: item.status || 'Pending',
+            category: item.category || 'General',
+            message: item.message || item.feedback || '',
+            date: item.date || (item.created_at ? item.created_at.slice(0, 10) : ''),
+          }))
+        );
+      } catch (err) {
+        console.error('Unexpected fetch feedback exception:', err);
+      }
+    };
+
+    fetchFeedbacks();
   }, []);
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Reviewed': return '#10B981';
-      case 'Pending': return '#F59E0B';
+      case 'reviewed': return '#10B981';
+      case 'pending': return '#6B7280';
       default: return '#6B7280';
     }
   };
@@ -57,10 +73,12 @@ function Feedback() {
       <div className="feedback-table-section">
         <h2>All Feedback</h2>
         <Table
-          headers={['ID', 'Title', 'Rating', 'Category', 'Status', 'Date']}
+          headers={['ID', 'Name', 'Role', 'Type', 'Rating', 'Category', 'Status', 'Date']}
           data={feedbacks.map(fb => [
             fb.id,
-            fb.title,
+            fb.name,
+            fb.role || 'N/A',
+            fb.type || 'feedback',
             `${fb.rating}/5 ⭐`,
             fb.category,
             <span style={{ color: getStatusColor(fb.status) }}>{fb.status}</span>,
@@ -81,7 +99,13 @@ function Feedback() {
               <strong>ID:</strong> {selectedFeedback.id}
             </div>
             <div className="detail-row">
-              <strong>Title:</strong> {selectedFeedback.title}
+              <strong>Name:</strong> {selectedFeedback.name}
+            </div>
+            <div className="detail-row">
+              <strong>Role:</strong> {selectedFeedback.role || 'N/A'}
+            </div>
+            <div className="detail-row">
+              <strong>Type:</strong> {selectedFeedback.type || 'feedback'}
             </div>
             <div className="detail-row">
               <strong>Rating:</strong> {selectedFeedback.rating}/5 ⭐

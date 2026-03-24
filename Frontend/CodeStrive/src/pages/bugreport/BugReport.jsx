@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Table from '../../components/table/Table';
 import Modal from '../../components/modal/Modal';
+import supabase from '../../api/supabaseClient';
 import './BugReport.css';
 
 function BugReport() {
@@ -9,42 +10,44 @@ function BugReport() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    // Mock data - in real app, fetch from API
-    setBugs([
-      {
-        id: 1,
-        title: 'Login button not working',
-        severity: 'High',
-        status: 'Open',
-        description: 'The login button does not respond when clicked on the main page.',
-        steps: '1. Go to login page\n2. Enter credentials\n3. Click login button',
-        expected: 'User should be logged in',
-        actual: 'Nothing happens',
-        date: '2024-01-15'
-      },
-      {
-        id: 2,
-        title: 'Page loads slowly',
-        severity: 'Medium',
-        status: 'In Progress',
-        description: 'The dashboard page takes too long to load.',
-        steps: '1. Navigate to dashboard\n2. Wait for page to load',
-        expected: 'Page loads within 2 seconds',
-        actual: 'Page takes 10+ seconds to load',
-        date: '2024-01-14'
-      },
-      {
-        id: 3,
-        title: 'UI alignment issue',
-        severity: 'Low',
-        status: 'Resolved',
-        description: 'Buttons are misaligned on mobile devices.',
-        steps: '1. Open app on mobile\n2. Check button alignment',
-        expected: 'Buttons are properly aligned',
-        actual: 'Buttons overlap on small screens',
-        date: '2024-01-13'
-      },
-    ]);
+    const fetchBugs = async () => {
+      try {
+        const { data, error } = await supabase
+          .from('feedback')
+          .select('*')
+          .eq('type', 'bug')
+          .order('id', { ascending: false });
+
+        if (error) {
+          console.error('Supabase fetch bug report error:', error);
+          return;
+        }
+
+        if (!data || data.length === 0) {
+          setBugs([]);
+          return;
+        }
+
+        setBugs(
+          data.map((item) => ({
+            id: item.id,
+            name: item.name || item.name || 'Unknown User',
+            role: item.role || 'N/A',
+            severity: item.severity || item.priority || 'Low',
+            status: item.status || 'Open',
+            description: item.message || item.description || item.details || '',
+            steps: item.steps || item.reproduction_steps || '',
+            expected: item.expected || '',
+            actual: item.actual || '',
+            date: item.date || (item.created_at ? item.created_at.slice(0, 10) : ''),
+          }))
+        );
+      } catch (err) {
+        console.error('Unexpected fetch bug report exception:', err);
+      }
+    };
+
+    fetchBugs();
   }, []);
 
   const getSeverityColor = (severity) => {
@@ -58,9 +61,9 @@ function BugReport() {
 
   const getStatusColor = (status) => {
     switch (status) {
-      case 'Resolved': return '#10B981';
-      case 'In Progress': return '#F59E0B';
-      case 'Open': return '#EF4444';
+      case 'resolved': return '#10B981';
+      case 'in progress': return '#F59E0B';
+      case 'pending': return '#6B7280';
       default: return '#6B7280';
     }
   };
@@ -81,10 +84,12 @@ function BugReport() {
 
       <div className="bug-table-section">
         <Table
-          headers={['ID', 'Title', 'Severity', 'Status', 'Date']}
+          headers={['ID', 'Name', 'Role', 'Type', 'Severity', 'Status', 'Date']}
           data={bugs.map(bug => [
             bug.id,
-            bug.title,
+            bug.name,
+            bug.role || 'N/A',
+            bug.type || 'bug',
             <span style={{ color: getSeverityColor(bug.severity) }}>{bug.severity}</span>,
             <span style={{ color: getStatusColor(bug.status) }}>{bug.status}</span>,
             bug.date
@@ -104,7 +109,13 @@ function BugReport() {
               <strong>ID:</strong> {selectedBug.id}
             </div>
             <div className="detail-row">
-              <strong>Title:</strong> {selectedBug.title}
+              <strong>Name:</strong> {selectedBug.name}
+            </div>
+            <div className="detail-row">
+              <strong>Role:</strong> {selectedBug.role || 'N/A'}
+            </div>
+            <div className="detail-row">
+              <strong>Type:</strong> {selectedBug.type || 'bug'}
             </div>
             <div className="detail-row">
               <strong>Severity:</strong>

@@ -60,6 +60,14 @@
 
 /* Mobile responsiveness */
 @media (max-width: 767px) {
+  .desktop-table {
+    display: none;
+  }
+
+  .mobile-cards {
+    display: block;
+  }
+
   .table {
     font-size: 12px;
   }
@@ -76,5 +84,98 @@
   .action-btn {
     padding: 5px 10px;
     font-size: 0.85rem;
+  }
+}
+
+/* Mobile Cards */
+.mobile-cards {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .desktop-table {
+    display: none !important;
+  }
+
+  .mobile-cards {
+    display: block !important;
+  }
+}
+
+.mobile-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  margin-bottom: 16px;
+  padding: 16px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.card-row:last-child {
+  border-bottom: none;
+}
+
+.card-label {
+  font-weight: 600;
+  color: var(--text-primary);
+  font-size: 14px;
+  min-width: 120px;
+}
+
+.card-value {
+  color: var(--text-primary);
+  font-size: 14px;
+  text-align: right;
+  flex: 1;
+}
+
+.card-actions {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  text-align: center;
+}
+
+.card-actions .action-btn {
+  width: 100%;
+  justify-content: center;
+  padding: 10px 16px;
+  font-size: 14px;
+}
+
+/* Mobile specific adjustments */
+@media (max-width: 767px) {
+  .mobile-card {
+    margin-bottom: 12px;
+    padding: 12px;
+  }
+
+  .card-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .card-label {
+    font-size: 12px;
+    min-width: auto;
+  }
+
+  .card-value {
+    font-size: 12px;
+    text-align: left;
+  }
+
+  .card-actions .action-btn {
+    padding: 8px 12px;
+    font-size: 12px;
   }
 }
